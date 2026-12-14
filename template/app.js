@@ -52,7 +52,7 @@ const OPPONENT_PATTERNS = [
   {re:/los\s*matreros/i, key:'LosMatreros'},
   {re:/plaza/i, key:'Plaza'},
   {re:/\bcrbv\b/i, key:'CRBV'},
-  {re:/regatas\s*bella\s*vista/i, key:'CRBV'},
+  {re:/regatas\s*(bella\s*vista|b\.?\s*vista)/i, key:'CRBV'},
   {re:/\bcuba\b/i, key:'CUBA'},
   {re:/\bcasi\b/i, key:'CASI'},
   {re:/\bbac\b/i, key:'BAC'},
@@ -62,6 +62,7 @@ const OPPONENT_PATTERNS = [
   {re:/alumni/i, key:'Alumni'},
   {re:/atl[eé]tico\s*del\s*rosario/i, key:'Plaza'},
   {re:/\bba\b/i, key:'BA'},
+  {re:/^buenos\s*aires$/i, key:'BA'},
   {re:/buenos\s*aires\s*c\s*&?\s*rc/i, key:'BA'}
 ];
 function opponentLogoKey(actividad){
@@ -283,33 +284,33 @@ function fmtDate(d){
    (urba.org.ar/fixture). Se actualiza a mano cuando URBA publique cambios de
    fecha; el partido que se muestra se calcula solo, comparando la fecha de
    hoy contra este calendario completo (no hace falta tocar esto cada semana). */
-const SIC_FIXTURE_2026 = [
-  {fecha:'2026-03-14', rival:'Belgrano Athletic', condicion:'Local'},
-  {fecha:'2026-03-21', rival:'Los Matreros', condicion:'Local'},
-  {fecha:'2026-03-28', rival:'Newman', condicion:'Visitante'},
-  {fecha:'2026-04-11', rival:'Alumni', condicion:'Local'},
-  {fecha:'2026-04-18', rival:'Champagnat', condicion:'Visitante'},
-  {fecha:'2026-04-25', rival:'Hindu', condicion:'Local'},
-  {fecha:'2026-05-09', rival:'La Plata', condicion:'Visitante'},
-  {fecha:'2026-05-16', rival:'Regatas Bella Vista', condicion:'Local'},
-  {fecha:'2026-05-23', rival:'Atletico del Rosario', condicion:'Visitante'},
-  {fecha:'2026-05-30', rival:'Los Tilos', condicion:'Local'},
-  {fecha:'2026-06-06', rival:'CASI', condicion:'Visitante'},
-  {fecha:'2026-06-20', rival:'CUBA', condicion:'Local'},
-  {fecha:'2026-06-27', rival:'Buenos Aires C&RC', condicion:'Visitante'},
-  {fecha:'2026-07-04', rival:'Belgrano Athletic', condicion:'Visitante'},
-  {fecha:'2026-07-11', rival:'Los Matreros', condicion:'Visitante'},
-  {fecha:'2026-07-18', rival:'Newman', condicion:'Local'},
-  {fecha:'2026-08-01', rival:'Alumni', condicion:'Visitante'},
-  {fecha:'2026-08-15', rival:'Champagnat', condicion:'Local'},
-  {fecha:'2026-08-22', rival:'Hindu', condicion:'Visitante'},
-  {fecha:'2026-08-29', rival:'La Plata', condicion:'Local'},
-  {fecha:'2026-09-05', rival:'Regatas Bella Vista', condicion:'Visitante'},
-  {fecha:'2026-09-12', rival:'Atletico del Rosario', condicion:'Local'},
-  {fecha:'2026-09-26', rival:'Los Tilos', condicion:'Visitante'},
-  {fecha:'2026-10-03', rival:'CASI', condicion:'Local'},
-  {fecha:'2026-10-10', rival:'CUBA', condicion:'Visitante'},
-  {fecha:'2026-10-17', rival:'Buenos Aires C&RC', condicion:'Local'}
+const SIC_FIXTURE_2027 = [
+  {fecha:'2027-03-13', rival:'Los Tilos', condicion:'Visitante'},
+  {fecha:'2027-03-20', rival:'Regatas B Vista', condicion:'Local'},
+  {fecha:'2027-04-03', rival:'Hindu', condicion:'Visitante'},
+  {fecha:'2027-04-10', rival:'Belgrano Athletic', condicion:'Local'},
+  {fecha:'2027-04-17', rival:'La Plata', condicion:'Visitante'},
+  {fecha:'2027-04-24', rival:'Alumni', condicion:'Local'},
+  {fecha:'2027-05-01', rival:'Atletico del Rosario', condicion:'Visitante'},
+  {fecha:'2027-05-15', rival:'San Cirano', condicion:'Local'},
+  {fecha:'2027-05-22', rival:'CUBA', condicion:'Visitante'},
+  {fecha:'2027-05-29', rival:'Buenos Aires', condicion:'Local'},
+  {fecha:'2027-06-05', rival:'CASI', condicion:'Visitante'},
+  {fecha:'2027-06-12', rival:'San Luis', condicion:'Visitante'},
+  {fecha:'2027-06-26', rival:'Newman', condicion:'Local'},
+  {fecha:'2027-07-03', rival:'Los Tilos', condicion:'Local'},
+  {fecha:'2027-07-10', rival:'Regatas B Vista', condicion:'Visitante'},
+  {fecha:'2027-07-17', rival:'Hindu', condicion:'Local'},
+  {fecha:'2027-07-31', rival:'Belgrano Athletic', condicion:'Visitante'},
+  {fecha:'2027-08-07', rival:'La Plata', condicion:'Local'},
+  {fecha:'2027-08-14', rival:'Alumni', condicion:'Visitante'},
+  {fecha:'2027-08-21', rival:'Atletico del Rosario', condicion:'Local'},
+  {fecha:'2027-08-28', rival:'San Cirano', condicion:'Visitante'},
+  {fecha:'2027-09-11', rival:'CUBA', condicion:'Local'},
+  {fecha:'2027-09-18', rival:'Buenos Aires', condicion:'Visitante'},
+  {fecha:'2027-09-25', rival:'CASI', condicion:'Local'},
+  {fecha:'2027-10-02', rival:'San Luis', condicion:'Local'},
+  {fecha:'2027-10-09', rival:'Newman', condicion:'Visitante'}
 ];
 
 function renderProximoPartido(){
@@ -317,7 +318,7 @@ function renderProximoPartido(){
   if(!widget) return;
   const hoy = new Date();
   hoy.setHours(0,0,0,0);
-  const proximos = SIC_FIXTURE_2026
+  const proximos = SIC_FIXTURE_2027
     .filter(p => parseLocalDate(p.fecha) >= hoy)
     .sort((a,b)=> parseLocalDate(a.fecha) - parseLocalDate(b.fecha));
   const partido = proximos[0];
@@ -326,11 +327,15 @@ function renderProximoPartido(){
     return;
   }
   const key = opponentLogoKey(partido.rival);
-  const logoSrc = LOGOS_B64[key] ? ('data:image/png;base64,'+LOGOS_B64[key]) : ('data:image/png;base64,'+LOGOS_B64['SIC']);
+  const hasLogo = key !== 'SIC' && LOGOS_B64[key];
+  const logoSrc = hasLogo ? ('data:image/png;base64,'+LOGOS_B64[key]) : '';
+  const shield = hasLogo
+    ? `<img src="${logoSrc}" alt="${partido.rival}" title="${partido.rival}">`
+    : `<div class="proximo-sin-escudo" title="${partido.rival}">${partido.rival.split(' ').map(w=>w[0]).join('').slice(0,3).toUpperCase()}</div>`;
   widget.innerHTML = `
     <div class="proximo-label">Proximo partido</div>
     <div class="proximo-body">
-      <img src="${logoSrc}" alt="${partido.rival}" title="${partido.rival}">
+      ${shield}
       <div class="proximo-info">
         <span class="proximo-condicion proximo-${partido.condicion.toLowerCase()}">${partido.condicion}</span>
         <span class="proximo-fecha">${fmtDate(partido.fecha)}</span>
