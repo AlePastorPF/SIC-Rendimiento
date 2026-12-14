@@ -46,6 +46,7 @@ const OPPONENT_PATTERNS = [
   {re:/champagnat/i, key:'Champagnat'},
   {re:/los\s*tilos/i, key:'LosTilos'},
   {re:/san\s*luis/i, key:'SanLuis'},
+  {re:/san\s*cirano/i, key:'SanCirano'},
   {re:/\blprc\b/i, key:'LaPlata'},
   {re:/la\s*plata/i, key:'LaPlata'},
   {re:/\blmrc\b/i, key:'LosMatreros'},
