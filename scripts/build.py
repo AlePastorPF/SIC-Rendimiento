@@ -153,6 +153,10 @@ def main():
 
     OUTPUT_HTML.write_text(out, encoding="utf-8")
     print(f"Listo: {OUTPUT_HTML} generado ({len(out)/1024:.0f} KB).")
+    # Copia para Cloudflare Workers (assets en public/)
+    pub = ROOT / "public"
+    pub.mkdir(exist_ok=True)
+    (pub / "index.html").write_text(out, encoding="utf-8")
 
 
 if __name__ == "__main__":
