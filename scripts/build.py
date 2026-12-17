@@ -49,6 +49,9 @@ KNOWN_DATE_FIXES = {
 }
 
 
+EXTRA_COLS = ["MtsMin", "MaxAcel", "ACDC", "ACDCmin", "DistExpMin", "DistExp", "EsfExplMin", "PctHSR", "RHIEMean", "RHIEMax", "BiGLargo", "BiGMedio", "BiGCorto"]
+
+
 def parse_fecha(x):
     if isinstance(x, str):
         return pd.to_datetime(x, dayfirst=True, errors="coerce")
@@ -66,12 +69,13 @@ def build_dataset():
         "Jugador", "Temporada", "Etiqueta de Actividad", "Actividad", "Fecha", "Puesto",
         "Distancia", "HSR (>5 m/s)", "Esf Expl", "RHIE Total Bouts", " # BiG ",
         "Contactos", "Max Vel", "Duracion (min)",
+        "Mts/Min", "Max Acel", "# ACDC", "# ACDC / min", "Dist Exp / min", "Dist Exp", "Esf Expl / Min", "% HSR (> 5 m/s)", "RHIE Efforts Per Bout - Mean", "RHIE Efforts Per Bout - Max", "BiG (Largo)", "BiG (Medio) ", "BiG (Corto)",
     ]
     sub = sess[cols].copy()
     sub.columns = [
         "Jugador", "Temporada", "Tipo", "Actividad", "Fecha", "Puesto",
         "Distancia", "HSR", "EsfExpl", "RHIE", "BiG", "Contactos", "MaxVel", "DuracionMin",
-    ]
+    ] + EXTRA_COLS
 
     sub["Fecha"] = sub["Fecha"].apply(parse_fecha)
     sub = sub.dropna(subset=["Fecha"])
@@ -81,6 +85,7 @@ def build_dataset():
     ).agg({
         "Distancia": "mean", "HSR": "mean", "EsfExpl": "mean", "RHIE": "mean",
         "BiG": "mean", "Contactos": "mean", "MaxVel": "mean", "DuracionMin": "mean",
+        **{c: "mean" for c in EXTRA_COLS},
     })
 
     grp["Fecha"] = pd.to_datetime(grp["Fecha"]).dt.strftime("%Y-%m-%d")
@@ -92,7 +97,7 @@ def build_dataset():
             grp.loc[mask, "Fecha"] = fixed_date
             print(f"[fix] {actividad}: {n} fila(s) -> Fecha corregida a {fixed_date}")
 
-    numcols = ["Distancia", "HSR", "EsfExpl", "RHIE", "BiG", "Contactos", "MaxVel", "DuracionMin"]
+    numcols = ["Distancia", "HSR", "EsfExpl", "RHIE", "BiG", "Contactos", "MaxVel", "DuracionMin"] + EXTRA_COLS
     for c in numcols:
         grp[c] = pd.to_numeric(grp[c], errors="coerce").fillna(0).round(2)
 
@@ -110,7 +115,7 @@ def build_dataset():
     cols_order = [
         "Jugador", "Temporada", "Tipo", "Actividad", "Fecha", "Puesto",
         "Distancia", "HSR", "EsfExpl", "RHIE", "BiG", "Contactos", "MaxVel", "DuracionMin",
-    ]
+    ] + EXTRA_COLS
     data = grp[cols_order].values.tolist()
 
     bad = sum(

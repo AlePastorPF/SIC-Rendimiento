@@ -309,6 +309,11 @@ body{
 
 /* ---------- CHART CARDS ---------- */
 .chart-card{background:var(--blanco);border:1px solid var(--borde);border-radius:12px;padding:22px 24px;box-shadow:var(--shadow-sm);}
+.scatter-axes{display:flex;gap:10px;flex-wrap:wrap;}
+.scatter-axes label{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gris-claro,#6b7785);}
+.scatter-axes select{font:inherit;font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;padding:7px 28px 7px 10px;border:1.5px solid #D5DCE3;border-radius:8px;background:#fff;color:#14171A;cursor:pointer;min-width:190px;}
+.scatter-axes select:hover,.scatter-axes select:focus{border-color:var(--celeste,#2FA8DE);outline:none;box-shadow:0 0 0 3px rgba(47,168,222,.12);}
+@media print{.scatter-axes select{border:none;appearance:none;padding:0;min-width:0;}}
 .chart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
 .chart-head h3{font-size:13.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;gap:8px;}
 .legend-inline{display:flex;gap:18px;font-size:11.5px;color:var(--gris);font-weight:500;}
@@ -698,9 +703,13 @@ footer{text-align:center;padding:30px 20px 44px;font-size:11.5px;color:var(--gri
     <div class="chart-card">
       <div class="chart-head">
         <h3><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#2FA8DE" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="16" r="2"/><circle cx="17" cy="8" r="2"/><circle cx="12" cy="12" r="1.6"/></svg>Dispersion</h3>
+        <div class="scatter-axes">
+          <label>Eje X <select id="scatter-axis-x" aria-label="Parametro del eje X"></select></label>
+          <label>Eje Y <select id="scatter-axis-y" aria-label="Parametro del eje Y"></select></label>
+        </div>
       </div>
       <div class="chart-wrap" style="height:420px;">
-        <canvas id="chart-scatter" role="img" aria-label="Grafico de dispersion, eje x indice de exigencia, eje y contactos"></canvas>
+        <canvas id="chart-scatter" role="img" aria-label="Grafico de dispersion, ejes X e Y seleccionables"></canvas>
       </div>
       <div class="chart-note" id="scatter-note"></div>
       <div class="chart-note screen-only-note">Cada partido usa el escudo del rival como marcador (muy pequeno, del mismo tamano que el punto de entrenamiento); los entrenamientos se muestran como un punto celeste. Pase el mouse sobre cualquier marcador para ver jugador, actividad y fecha. La linea negra vertical marca la media del indice de exigencia y la linea celeste horizontal marca la media de contactos.</div>

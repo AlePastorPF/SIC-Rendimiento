@@ -126,7 +126,10 @@ function decodeRaw(raw){
       BiG: row[idx.BiG]||0,
       Contactos: row[idx.Contactos]||0,
       MaxVel: row[idx.MaxVel]||0,
-      DuracionMin: row[idx.DuracionMin]||0
+      DuracionMin: row[idx.DuracionMin]||0,
+      MtsMin: row[idx.MtsMin]||0, MaxAcel: row[idx.MaxAcel]||0, ACDC: row[idx.ACDC]||0, ACDCmin: row[idx.ACDCmin]||0,
+      DistExpMin: row[idx.DistExpMin]||0, DistExp: row[idx.DistExp]||0, EsfExplMin: row[idx.EsfExplMin]||0, PctHSR: row[idx.PctHSR]||0,
+      RHIEMean: row[idx.RHIEMean]||0, RHIEMax: row[idx.RHIEMax]||0, BiGLargo: row[idx.BiGLargo]||0, BiGMedio: row[idx.BiGMedio]||0, BiGCorto: row[idx.BiGCorto]||0
     };
   });
 }
@@ -933,7 +936,7 @@ function roundRect(ctx,x,y,w,h,r){
   ctx.closePath();
 }
 
-function meanLinesPlugin(meanX, meanY){
+function meanLinesPlugin(meanX, meanY, nameX, nameY){
   return {
     id:'meanLines',
     afterDatasetsDraw(chart){
@@ -957,7 +960,7 @@ function meanLinesPlugin(meanX, meanY){
       ctx.setLineDash([]);
 
       ctx.font = '700 10px Poppins, Arial, sans-serif';
-      const labelX = 'Media indice: '+fmt1(meanX);
+      const labelX = 'Media '+(nameX||'X')+': '+fmt1(meanX);
       const wX = ctx.measureText(labelX).width;
       const pillX = Math.min(xPix+8, chartArea.right-wX-20);
       ctx.fillStyle = '#14171A';
@@ -968,7 +971,7 @@ function meanLinesPlugin(meanX, meanY){
       ctx.textBaseline = 'middle';
       ctx.fillText(labelX, pillX+8, chartArea.top+16);
 
-      const labelY = 'Media contactos: '+fmt1(meanY);
+      const labelY = 'Media '+(nameY||'Y')+': '+fmt1(meanY);
       const wY = ctx.measureText(labelY).width;
       const pillY = chartArea.right-wY-20;
       const pillYtop = Math.max(yPix-26, chartArea.top+6);
@@ -983,10 +986,54 @@ function meanLinesPlugin(meanX, meanY){
   };
 }
 
+function fmtAx(v){ return Math.abs(v)>=100 ? Math.round(v).toLocaleString('es-AR') : (Math.round(v*10)/10).toLocaleString('es-AR'); }
+const SCATTER_PARAMS = [
+  {key:'Indice', label:'Indice de Rugby Union'},
+  {key:'DuracionMin', label:'Duracion (min)'},
+  {key:'Distancia', label:'Distancia'},
+  {key:'MtsMin', label:'Mts/Min'},
+  {key:'MaxAcel', label:'Max Acel'},
+  {key:'ACDC', label:'# ACDC'},
+  {key:'ACDCmin', label:'# ACDC / min'},
+  {key:'DistExpMin', label:'Dist Exp / min'},
+  {key:'DistExp', label:'Dist Exp'},
+  {key:'EsfExpl', label:'Esf Expl'},
+  {key:'EsfExplMin', label:'Esf Expl / Min'},
+  {key:'HSR', label:'HSR (>5 m/s)'},
+  {key:'PctHSR', label:'% HSR (>5 m/s)'},
+  {key:'RHIE', label:'RHIE Total Bouts'},
+  {key:'RHIEMean', label:'RHIE Efforts per Bout - Mean'},
+  {key:'RHIEMax', label:'RHIE Efforts per Bout - Max'},
+  {key:'BiG', label:'# BiG'},
+  {key:'BiGLargo', label:'BiG (Largo)'},
+  {key:'BiGMedio', label:'BiG (Medio)'},
+  {key:'BiGCorto', label:'BiG (Corto)'},
+  {key:'Contactos', label:'Contactos'}
+];
+let scatterAxisX = 'Indice', scatterAxisY = 'Contactos';
+let lastScatterData = null;
+function scatterLabel(k){ const p = SCATTER_PARAMS.find(p=>p.key===k); return p ? p.label : k; }
+function scatterVal(r,k){ const v = r[k]; return (v===null||v===undefined||isNaN(v)) ? 0 : Math.round(v*100)/100; }
+function initScatterAxisSelects(){
+  ['x','y'].forEach(ax=>{
+    const sel = document.getElementById('scatter-axis-'+ax);
+    if(!sel || sel.options.length) return;
+    SCATTER_PARAMS.forEach(p=>{ const o=document.createElement('option'); o.value=p.key; o.textContent=p.label; sel.appendChild(o); });
+    sel.value = ax==='x' ? scatterAxisX : scatterAxisY;
+    sel.addEventListener('change', ()=>{
+      if(ax==='x') scatterAxisX = sel.value; else scatterAxisY = sel.value;
+      if(lastScatterData) renderScatter(lastScatterData);
+    });
+  });
+}
+
 function renderScatter(filtered){
+  lastScatterData = filtered;
+  initScatterAxisSelects();
+  const xLabel = scatterLabel(scatterAxisX), yLabel = scatterLabel(scatterAxisY);
   const points = filtered.map(r=>({
-    x: Math.round(r.Indice*10)/10,
-    y: r.Contactos,
+    x: scatterVal(r, scatterAxisX),
+    y: scatterVal(r, scatterAxisY),
     _label: filtered.length<=80 ? shortName(r.Jugador) : null,
     _actividadLabel: filtered.length<=80 ? shortActividad(r) : null,
     jugador: r.Jugador,
@@ -1026,16 +1073,16 @@ function renderScatter(filtered){
           label:(c)=>{
             const d = c.raw;
             const tipoLbl = d.tipo==='Entrenamiento' ? 'Entrenamiento' : ('vs. '+d.actividad.replace(/^SIC\s*vs\s*/i,''));
-            return [ d.jugador, tipoLbl, fmtDate(d.fecha), 'Indice: '+fmt1(d.x)+'  Contactos: '+fmt0(d.y) ];
+            return [ d.jugador, tipoLbl, fmtDate(d.fecha), xLabel+': '+fmtAx(d.x)+'  '+yLabel+': '+fmtAx(d.y) ];
           }
         }}
       },
       scales:{
-        x:{ title:{display:true,text:'Indice de exigencia'}, grid:{color:'#EEF1F4'} },
-        y:{ title:{display:true,text:'Contactos'}, grid:{color:'#EEF1F4'}, beginAtZero:true }
+        x:{ title:{display:true,text:xLabel}, grid:{color:'#EEF1F4'} },
+        y:{ title:{display:true,text:yLabel}, grid:{color:'#EEF1F4'}, beginAtZero:true }
       }
     },
-    plugins:[labelsPlugin(showLabels), meanLinesPlugin(meanX, meanY)]
+    plugins:[labelsPlugin(showLabels), meanLinesPlugin(meanX, meanY, xLabel, yLabel)]
   });
 
   const note = document.getElementById('scatter-note');
